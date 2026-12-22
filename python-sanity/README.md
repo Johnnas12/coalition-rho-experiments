@@ -19,8 +19,8 @@ longer than the finite checks.
 ## Provenance and credit
 
 The Python files are verbatim copies from the `consensus-types` directory of
-the [F1R3FLY.io publications repository](https://github.com/F1R3FLY-io/publications/tree/d7c3ef080c247a2069d618254b498175c12ac785/consensus-types)
-at revision `d7c3ef080c247a2069d618254b498175c12ac785`, authored by Lucius Meredith.
+the [F1R3FLY.io publications repository](https://github.com/F1R3FLY-io/publications/tree/d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c/consensus-types)
+at revision `d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c`, authored by Lucius Meredith.
 That source repository dedicates the work to the public domain under CC0 1.0;
 the source license is preserved in [SOURCE_LICENSE](SOURCE_LICENSE).
 
