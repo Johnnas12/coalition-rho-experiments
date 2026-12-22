@@ -9,3 +9,10 @@ The [Python sanity checks](python-sanity/README.md) are finite examples and simu
 ## Paper provenance
 
 The reference PDFs are hosted in [`F1R3FLY-io/publications/consensus-types`](https://github.com/F1R3FLY-io/publications/tree/d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c/consensus-types) at revision `d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c`. The proposal's SHA-256 is `429d7a8b431c52d24c2085ced24f5f18f541f57c18fd3f92b4a556d542333bae`; the case studies' SHA-256 is `20c293dc81a278d1b2936b8904550aaacac40c8fd4dc74eab99b368c6992168d`. The source repository is published under [CC0 1.0](python-sanity/SOURCE_LICENSE); both PDFs credit F1R3FLY.IO research as their author. Local copies in `papers/` are ignored by Git.
+
+## Local proof experiment
+
+The [toy quorum experiment](docs/toy-quorum.md) contains a Rocq quorum model,
+two Rholang join fixtures, and a shell check. It demonstrates a fixed join under
+stated assumptions. It does not verify the Rholang interpreter or certify a
+consensus protocol. The upstream Python sanity checks remain unchanged.

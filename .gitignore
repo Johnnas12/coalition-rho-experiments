@@ -1,3 +1,8 @@
 .venv
 /papers/F1R3FLY_*.pdf
 __pycache__
+/formal/rocq/*.vo
+/formal/rocq/*.vos
+/formal/rocq/*.vok
+/formal/rocq/*.glob
+/formal/rocq/.*.aux
