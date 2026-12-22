@@ -1,8 +1,1 @@
-new a, b, c, stdout(`rho:io:stdout`) in {
-  a!("X", 0) |
-  b!("X", 0) |
-  c!("Y", 0) |
-  for (@"X", @0 <- a & @"X", @0 <- b & @"X", @0 <- c) {
-    stdout!(("join_witness", "X", 0, "A", "B", "C"))
-  }
-}
+new a, b, c, stdout(`rho:io:stdout`) in { a!("X", 0) | b!("X", 0) | c!("Y", 0) | for (@"X", @0 <- a & @"X", @0 <- b & @"X", @0 <- c) { stdout!(("join_witness", "X", 0, "A", "B", "C")) } }

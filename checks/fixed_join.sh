@@ -9,13 +9,21 @@ if ! command -v "$rholang_cli" >/dev/null 2>&1; then
 fi
 fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT
+bash "$repo_root/checks/generate.sh" "$fixture_root/generated"
+for fixture in FixedJoin MixedVotes; do
+  if ! cmp -s "$repo_root/processes/rholang/$fixture.rho" \
+      "$fixture_root/generated/$fixture.rho"; then
+    printf '%s.rho differs from the Rocq-generated process.\n' "$fixture" >&2
+    exit 1
+  fi
+done
 
 matching_output="$("$rholang_cli" --quiet \
   --data-dir "$fixture_root/matching" \
-  "$repo_root/processes/rholang/FixedJoin.rho")"
+  "$fixture_root/generated/FixedJoin.rho")"
 mixed_output="$("$rholang_cli" --quiet \
   --data-dir "$fixture_root/mixed" \
-  "$repo_root/processes/rholang/MixedVotes.rho")"
+  "$fixture_root/generated/MixedVotes.rho")"
 
 witness='("join_witness", "X", 0, "A", "B", "C")'
 if [[ "$(grep -Fxc "$witness" <<< "$matching_output" || true)" != 1 ]]; then
@@ -27,4 +35,4 @@ if grep -Fq 'join_witness' <<< "$mixed_output"; then
   exit 1
 fi
 
-printf 'Fixed join produced one witness; mixed votes produced none.\n'
+printf 'Generated fixed join produced one witness; mixed votes produced none.\n'

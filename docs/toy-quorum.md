@@ -2,34 +2,57 @@
 
 This experiment uses four validator identities and a quorum of at least three
 distinct members. A certificate requires a vote from each listed quorum member
-for the same block and round. The model is in [`Quorum.v`](../formal/rocq/Quorum.v).
+for the same block and round. [`Quorum.v`](../formal/rocq/Quorum.v) defines the
+rule and proves the matching and mixed-vote examples.
 
-The Rocq proof covers the following claims:
+## Derivation to process
 
-- A, B, and C form a quorum. Two members or a duplicate member do not.
-- Matching A, B, and C votes form a certificate. A mixed C vote does not.
-- If messages from the A, B, and C channels match one block and round, the
-  modeled fixed join supplies a certificate.
+[`Compiler.v`](../formal/rocq/Compiler.v) defines a small typed join
+representation. A `QuorumDerivation` includes channels, their validator owners,
+and a Rocq proof that the owners form a quorum. `compile_join` produces a join
+process for a selected block and round.
 
-[`FixedJoin.rho`](../processes/rholang/FixedJoin.rho) sends matching local
-messages. [`MixedVotes.rho`](../processes/rholang/MixedVotes.rho) changes C's
-message. The [fixture check](../checks/fixed_join.sh) verifies that only the
-matching example emits a witness marker.
+The `compiled_join_sound` theorem proves that every witness admitted by the
+modeled join condition has a certificate under the source quorum rule. This
+holds for any `QuorumDerivation` in the toy model. The A, B, and C derivation
+is one instance. Mixed votes cannot enable its X join.
 
-The channel-to-validator mapping assumes that only the named validator can send
-on its channel. The local examples do not authenticate validators. The Rocq
-proof models the join condition. It does not verify the Rholang interpreter or
-prove refinement from Rholang execution to the model. This experiment does not
-implement the proposal's restricted typed rho language or Casper finality.
+[`Renderer.v`](../formal/rocq/Renderer.v) serializes the compiled join and
+local test messages as Rholang text. [`Generate.v`](../formal/rocq/Generate.v)
+selects matching and mixed messages. [`generate.sh`](../checks/generate.sh)
+evaluates both Rocq expressions and writes the two process files.
 
-Run the proof from the repository root:
+The checked-in [matching](../processes/rholang/FixedJoin.rho) and
+[mixed-vote](../processes/rholang/MixedVotes.rho) files are generated artifacts.
+The [fixture check](../checks/fixed_join.sh) regenerates both files, checks
+that they match, and runs them. Only the matching process emits a witness.
+
+Run the Rocq checks from the repository root:
 
 ```bash
-opam exec -- rocq compile formal/rocq/Quorum.v
+bash checks/proof.sh
 ```
 
-Run the Rholang fixtures with a node checkout that has built `rholang-cli`:
+Regenerate the Rholang files after a source change:
+
+```bash
+bash checks/generate.sh processes/rholang
+```
+
+Run the generated processes with a node checkout that has built `rholang-cli`:
 
 ```bash
 RHOLANG_CLI="[NODE_REPO]/target/debug/rholang-cli" bash checks/fixed_join.sh
 ```
+
+## Proof boundary
+
+The model assumes that only the named validator can send on its channel. The
+local examples do not authenticate validators. Rocq proves a property of the
+join representation, not the Rholang interpreter. The renderer and its shell
+extraction have no formal refinement proof. The runtime check covers two local
+fixtures, not every execution or adversarial trace.
+
+This experiment does not implement the proposal's restricted typed rho
+language, protected state, effect contracts, or verified Rust lowering. The
+toy quorum rule is not Casper finality.

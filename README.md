@@ -16,3 +16,8 @@ The [toy quorum experiment](docs/toy-quorum.md) contains a Rocq quorum model,
 two Rholang join fixtures, and a shell check. It demonstrates a fixed join under
 stated assumptions. It does not verify the Rholang interpreter or certify a
 consensus protocol. The upstream Python sanity checks remain unchanged.
+
+The first [compilation stage](formal/rocq/Compiler.v) turns a proved quorum
+derivation into a typed join representation. Rocq proves the join's certificate
+condition. A Rocq renderer generates the Rholang fixtures. A refinement proof
+and Rust lowering remain future work.
