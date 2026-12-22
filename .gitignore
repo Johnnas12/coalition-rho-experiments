@@ -1,2 +1,3 @@
 .venv
 /papers/F1R3FLY_*.pdf
+__pycache__
