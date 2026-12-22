@@ -21,3 +21,23 @@ The first [compilation stage](formal/rocq/Compiler.v) turns a proved quorum
 derivation into a typed join representation. Rocq proves the join's certificate
 condition. A Rocq renderer generates the Rholang fixtures. A refinement proof
 and Rust lowering remain future work.
+
+### Run the experiment
+
+From this repository root, check the Rocq proofs and regenerate both Rholang
+files:
+
+```bash
+bash checks/proof.sh
+bash checks/generate.sh processes/rholang
+```
+
+Build `rholang-cli` in a node checkout. Replace `[NODE_REPO]` with that
+checkout's path, then run both generated processes:
+
+```bash
+RHOLANG_CLI="[NODE_REPO]/target/release/rholang-cli" bash checks/fixed_join.sh
+```
+
+The check expects one witness from `FixedJoin.rho` and none from
+`MixedVotes.rho`.
