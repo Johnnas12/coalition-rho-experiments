@@ -1,8 +1,8 @@
 # Coalition rho experiments
 
-Read [*Proof-Carrying Consensus for F1R3FLY*](https://github.com/F1R3FLY-io/publications/blob/d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c/consensus-types/F1R3FLY_Proof_Carrying_Consensus_Proposal.pdf) first. This research proposal sets out the coalition logic, proof evidence, rho-process interpretation, and verification obligations that frame the experiments. Its mechanization and compiler refinement remain proposed work.
+Read [*Proof-Carrying Consensus for F1R3FLY*](https://raw.githubusercontent.com/F1R3FLY-io/publications/d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c/consensus-types/F1R3FLY_Proof_Carrying_Consensus_Proposal.pdf) first. This research proposal sets out the coalition logic, proof evidence, rho-process interpretation, and verification obligations that frame the experiments. Its mechanization and compiler refinement remain proposed work.
 
-The companion [*Proof-carrying consensus: two case studies*](https://github.com/F1R3FLY-io/publications/blob/d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c/consensus-types/F1R3FLY_Consensus_Case_Studies.pdf) applies that framework to Cordial Miners and Avalanche-family Snowman. It recommends beginning with Cordial Miners under eventual synchrony, then treating Snowman's probabilistic safety as a separate proof obligation.
+The companion [*Proof-carrying consensus: two case studies*](https://raw.githubusercontent.com/F1R3FLY-io/publications/d7c3ef0fd189774a4f67377c0ae3ea001ee85f4c/consensus-types/F1R3FLY_Consensus_Case_Studies.pdf) applies that framework to Cordial Miners and Avalanche-family Snowman. It recommends beginning with Cordial Miners under eventual synchrony, then treating Snowman's probabilistic safety as a separate proof obligation.
 
 The [Python sanity checks](python-sanity/README.md) are finite examples and simulations associated with this research. They are useful for exploring claims and counterexamples; they do not establish that a deployed consensus protocol is correct.
 
