@@ -80,3 +80,18 @@ the quorum proof and membership evidence are Rocq proof fields. The model does
 not yet construct this witness through a rho join or prove local preservation,
 renderer correctness, or runtime correspondence. The paper's other context
 indices, resource discipline, and full coalition logic remain outside the model.
+
+## Constructive readiness to witness
+
+[`JoinWitness.v`](../formal/rocq/JoinWitness.v) defines `JoinReady` as a
+constructive readiness condition. For each selected channel it provides a
+matching message. `join_witness` uses that data to construct a
+`CoalitionWitness`. Rocq checks that the result satisfies the toy certificate
+condition, that a matching example selects C's vote, and that the mixed example
+cannot satisfy `JoinReady`.
+
+The witness records votes derived from all input messages. Its per-member
+evidence identifies a matching vote, but the vote list is not restricted to
+exactly the selected messages. This construction is not an atomic join
+reduction, a proof of the paper's local preservation lemma, or a proof about
+executed Rholang.

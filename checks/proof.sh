@@ -6,6 +6,7 @@ cd "$repo_root"
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Quorum.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CoalitionWitness.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Compiler.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/JoinWitness.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Semantics.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Renderer.v
-printf 'Quorum, coalition witness, compiler, and one-shot semantics proofs passed.\n'
+printf 'Quorum, coalition witness, compiler, join witness, and semantics proofs passed.\n'
