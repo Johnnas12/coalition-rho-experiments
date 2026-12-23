@@ -6,3 +6,5 @@ __pycache__
 /formal/rocq/*.vok
 /formal/rocq/*.glob
 /formal/rocq/.*.aux
+
+/_build/
