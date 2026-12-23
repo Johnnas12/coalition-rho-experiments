@@ -5,5 +5,6 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Quorum.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Compiler.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Semantics.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Renderer.v
-printf 'Quorum and compiler proofs passed.\n'
+printf 'Quorum, compiler, and one-shot semantics proofs passed.\n'

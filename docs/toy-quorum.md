@@ -56,3 +56,12 @@ fixtures, not every execution or adversarial trace.
 This experiment does not implement the proposal's restricted typed rho
 language, protected state, effect contracts, or verified Rust lowering. The
 toy quorum rule is not Casper finality.
+
+## One-shot join transition model
+
+[`Semantics.v`](../formal/rocq/Semantics.v) allows messages to arrive while
+the join waits. A
+matching set of messages can cause one witness emission. The join then enters
+a terminal state. The proof shows that each emitted witness has a certificate
+and that a run emits no more than one witness. These claims apply to the model,
+not to every execution of the generated Rholang text.

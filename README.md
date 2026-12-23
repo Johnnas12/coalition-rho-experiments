@@ -41,3 +41,6 @@ RHOLANG_CLI="[NODE_REPO]/target/release/rholang-cli" bash checks/fixed_join.sh
 
 The check expects one witness from `FixedJoin.rho` and none from
 `MixedVotes.rho`.
+
+The [one-shot transition model](formal/rocq/Semantics.v) proves that an emitted
+witness has a certificate and that a modeled run emits at most one witness.
