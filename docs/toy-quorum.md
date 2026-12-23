@@ -65,3 +65,18 @@ matching set of messages can cause one witness emission. The join then enters
 a terminal state. The proof shows that each emitted witness has a certificate
 and that a run emits no more than one witness. These claims apply to the model,
 not to every execution of the generated Rholang text.
+
+## Coalition witness
+
+[`CoalitionWitness.v`](../formal/rocq/CoalitionWitness.v) models the dependent
+quorum-and-evidence shape in section 7.2 of the proposal. Each member of the
+selected toy quorum has a concrete vote in the witness. The vote must match the
+member, block, and round. `witness_has_certificate` proves that this witness
+satisfies the existing toy certificate condition. The examples construct an
+A/B/C witness for X and reject a witness with C's vote for Y.
+
+This is a simplified witness type. Votes are unauthenticated toy records, and
+the quorum proof and membership evidence are Rocq proof fields. The model does
+not yet construct this witness through a rho join or prove local preservation,
+renderer correctness, or runtime correspondence. The paper's other context
+indices, resource discipline, and full coalition logic remain outside the model.
