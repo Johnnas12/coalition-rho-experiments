@@ -56,13 +56,82 @@ Definition accepted_vote (expected : ConsensusContext) (value : Block)
     (evidence : AcceptedEvidence expected value) : Vote :=
   expected_vote value (context_round expected) (evidence_validator (accepted_raw expected value evidence)).
 
+
+Definition select_pool_evidence (expected : ConsensusContext) (value : Block)
+    (pool : list (AcceptedEvidence expected value)) (member : Validator)
+    (Hin : In (expected_vote value (context_round expected) member)
+              (map (accepted_vote expected value) pool))
+    : { evidence : AcceptedEvidence expected value |
+        In evidence pool /\ evidence_validator (accepted_raw expected value evidence) = member }.
+Proof.
+  induction pool as [| first rest IH].
+  - simpl in Hin. contradiction.
+  - destruct (validator_eq_dec (evidence_validator (accepted_raw expected value first)) member)
+      as [Hsame | Hdifferent].
+    + exists first. split; [left; reflexivity | exact Hsame].
+    + assert (Htail : In (expected_vote value (context_round expected) member)
+                     (map (accepted_vote expected value) rest)).
+      { simpl in Hin. destruct Hin as [Heq | Hrest].
+        - exfalso. apply Hdifferent.
+          pose proof (f_equal voter Heq) as Hvalidator.
+          simpl in Hvalidator. exact Hvalidator.
+        - exact Hrest. }
+      destruct (IH Htail) as [evidence [Hinpool Hmember]].
+      exists evidence. split; [right; exact Hinpool | exact Hmember].
+Defined.
+
+Record ContextWitness (expected : ConsensusContext) (value : Block) := {
+  context_witness_members : list Validator;
+  context_witness_pool : list (AcceptedEvidence expected value);
+  context_witness_quorum : quorum context_witness_members;
+  context_witness_evidence : forall member, In member context_witness_members ->
+    { evidence : AcceptedEvidence expected value |
+      In evidence context_witness_pool /\
+      evidence_validator (accepted_raw expected value evidence) = member }
+}.
+
+Definition pack_context_witness (expected : ConsensusContext) (value : Block)
+    (pool : list (AcceptedEvidence expected value)) (members : list Validator)
+    (Heligible : eligible value (context_round expected)
+      (map (accepted_vote expected value) pool) members = true)
+    : ContextWitness expected value.
+Proof.
+  refine {| context_witness_members := members;
+            context_witness_pool := pool;
+            context_witness_quorum := eligible_quorum value (context_round expected)
+              (map (accepted_vote expected value) pool) members Heligible |}.
+  intros member Hmember.
+  apply select_pool_evidence.
+  exact (eligible_member_vote value (context_round expected)
+    (map (accepted_vote expected value) pool) members member Heligible Hmember).
+Defined.
+
+Theorem context_witness_members_have_pool_evidence :
+  forall expected value (witness : ContextWitness expected value) member,
+    In member (context_witness_members expected value witness) ->
+    exists evidence,
+      In evidence (context_witness_pool expected value witness) /\
+      evidence_validator (accepted_raw expected value evidence) = member /\
+      authenticated (accepted_raw expected value evidence) /\
+      evidence_context (accepted_raw expected value evidence) = expected /\
+      evidence_value (accepted_raw expected value evidence) = value.
+Proof.
+  intros expected value witness member Hmember.
+  destruct (context_witness_evidence expected value witness member Hmember)
+    as [evidence [Hin Hidentity]].
+  exists evidence. repeat split; try assumption.
+  - exact (accepted_authentication expected value evidence).
+  - exact (accepted_context expected value evidence).
+  - exact (accepted_value expected value evidence).
+Qed.
+
 Inductive ContextCollectorState (expected : ConsensusContext) (value : Block) :=
 | ContextCollecting (pool : list (AcceptedEvidence expected value))
 | ContextComplete.
 
 Definition context_receive (expected : ConsensusContext) (value : Block)
     (state : ContextCollectorState expected value) (raw : RawEvidence)
-    : ContextCollectorState expected value * option (CoalitionWitness value (context_round expected)) :=
+    : ContextCollectorState expected value * option (ContextWitness expected value) :=
   match state with
   | ContextComplete _ _ => (ContextComplete expected value, None)
   | ContextCollecting _ _ pool =>
@@ -73,9 +142,11 @@ Definition context_receive (expected : ConsensusContext) (value : Block)
             if in_dec validator_eq_dec (evidence_validator raw)
                  (map (fun item => evidence_validator (accepted_raw expected value item)) pool)
             then pool else evidence :: pool in
-          match try_collect_witness value (context_round expected)
-                  (map (accepted_vote expected value) updated) with
-          | Some witness => (ContextComplete expected value, Some witness)
+          match find_eligible value (context_round expected)
+                  (map (accepted_vote expected value) updated) candidate_quorums with
+          | Some (exist _ members Heligible) =>
+              (ContextComplete expected value,
+               Some (pack_context_witness expected value updated members Heligible))
           | None => (ContextCollecting expected value updated, None)
           end
       end
@@ -130,6 +201,45 @@ Proof.
   - exact (accepted_value expected value evidence).
 Qed.
 
+
+
+Theorem emitted_context_witness_uses_updated_pool :
+  forall expected value state raw next witness,
+    context_receive expected value state raw = (next, Some witness) ->
+    exists pool evidence,
+      state = ContextCollecting expected value pool /\
+      admit_evidence expected value raw = Some evidence /\
+      context_witness_pool expected value witness =
+        if in_dec validator_eq_dec (evidence_validator raw)
+             (map (fun item => evidence_validator (accepted_raw expected value item)) pool)
+        then pool else evidence :: pool.
+Proof.
+  intros expected value state raw next witness Hemit.
+  destruct state as [pool |]; cbn -[find_eligible candidate_quorums] in Hemit; [| discriminate].
+  destruct (admit_evidence expected value raw) as [evidence |] eqn:Hadmit;
+    [| discriminate].
+  destruct (in_dec validator_eq_dec (evidence_validator raw)
+    (map (fun item => evidence_validator (accepted_raw expected value item)) pool))
+    as [Hduplicate | Hnew].
+  - fold (find_eligible value (context_round expected)
+      (map (accepted_vote expected value) pool) candidate_quorums) in Hemit.
+    destruct (find_eligible value (context_round expected)
+      (map (accepted_vote expected value) pool) candidate_quorums)
+      as [[members Heligible] |]; inversion Hemit; subst.
+    exists pool, evidence. repeat split; try reflexivity.
+    destruct (in_dec validator_eq_dec (evidence_validator raw)
+      (map (fun item => evidence_validator (accepted_raw expected value item)) pool));
+      [reflexivity | contradiction].
+  - fold (find_eligible value (context_round expected)
+      (map (accepted_vote expected value) (evidence :: pool)) candidate_quorums) in Hemit.
+    destruct (find_eligible value (context_round expected)
+      (map (accepted_vote expected value) (evidence :: pool)) candidate_quorums)
+      as [[members Heligible] |]; inversion Hemit; subst.
+    exists pool, evidence. repeat split; try reflexivity.
+    destruct (in_dec validator_eq_dec (evidence_validator raw)
+      (map (fun item => evidence_validator (accepted_raw expected value item)) pool));
+      [contradiction | reflexivity].
+Qed.
 
 Theorem collector_rejects_wrong_context :
   forall expected value state raw,
@@ -198,7 +308,7 @@ Example matching_context_collects_abd :
     context X first (toy_evidence B context)) in
   match @context_receive toy_authentication toy_verify toy_verifier_sound
       context X second (toy_evidence D context) with
-  | (ContextComplete _ _ _, Some witness) => witness_members X R0 witness = [A; B; D]
+  | (ContextComplete _ _ _, Some witness) => context_witness_members toy_authentication context X witness = [A; B; D]
   | _ => False
   end.
 Proof. vm_compute. reflexivity. Qed.

@@ -144,10 +144,14 @@ The pool's item type records these conditions. Rocq proves that a context
 mismatch leaves the collector state unchanged and checks examples with different
 epochs, instances, and phases.
 
+The context collector emits a `ContextWitness` with a quorum and a concrete
+accepted evidence item for every member. Rocq proves that the selected evidence
+belongs to the witness pool and has the expected identity, context, and value.
+It also proves that an emitted witness uses the collector's actual updated pool.
+
 The example verifier accepts every input and its authentication predicate is
 `True`. It is only a computation fixture and establishes no real identity or
-signature property. The existing `CoalitionWitness` contains toy votes with
-block and round, not the full context or authentication proof. The code does
-not yet prove a runtime verifier contract, bind a witness to authenticated pool
-evidence, or implement canonical signed messages. These obligations remain in
+signature property. Authentication claims depend on the abstract verifier's
+soundness assumption. The code does not yet prove a runtime verifier contract
+or implement canonical signed messages. These obligations remain in
 [ToDos.md](ToDos.md).

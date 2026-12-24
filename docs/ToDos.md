@@ -6,8 +6,8 @@ paper milestone is complete.
 - [ ] Connect the abstract authentication predicate and verifier to a verified
   runtime boundary, including concrete encoding and the full signed context
   (proposal 7.1–7.2, 9.1). `ContextCollector.v` assumes verifier soundness;
-  its toy verifier proves no real authentication. The existing output witness
-  does not carry the full context or authentication evidence.
+  its toy verifier proves no real authentication. The context witness carries
+  accepted evidence, but no real verification or signed-message implementation.
 - [ ] Parameterize actionable quorum policy and membership. The current
   experiment uses four validators and a three-member threshold (1.2, 9.2).
 - [ ] Extend the toy state transition model to authenticated identity-keyed
