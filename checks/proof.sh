@@ -8,6 +8,8 @@ opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CoalitionWitness.
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Compiler.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/JoinWitness.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/DynamicCollector.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CollectorState.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/ContextCollector.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Semantics.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Renderer.v
-printf 'Quorum, witness, collector, compiler, and semantics proofs passed.\n'
+printf 'Quorum, witness, collector context, compiler, and semantics proofs passed.\n'

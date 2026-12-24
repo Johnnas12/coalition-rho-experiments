@@ -112,3 +112,42 @@ authenticated, identity-keyed collector state. The candidate list and its
 selection order are specific to this experiment. This snapshot function does
 not model concurrent receipt, protected state, a one-shot result, or liveness.
 The remaining obligations are tracked in [ToDos.md](ToDos.md).
+
+## Stateful collector experiment
+
+[`CollectorState.v`](../formal/rocq/CollectorState.v) models a collector as
+`Collecting votes` or `Complete`. For a vote with the expected block and round,
+it inserts a vote only if its validator is not already in the pool. It then
+checks for a witness. On a result it enters `Complete`, and later calls return
+no result. Wrong-context votes leave the pool unchanged.
+
+Rocq proves the insertion properties and that an emission enters `Complete`.
+It also proves that the next call cannot emit. An example computes a result for
+A/B/D. This is a sequential, unauthenticated toy model. It does not establish
+invariants over arbitrary complete runs, model protected rho state tokens or
+concurrent execution, or prove liveness. `Collecting` accepts any initial list,
+so its insertion property alone does not establish that an arbitrary initial
+pool has distinct identities. These obligations remain in [ToDos.md](ToDos.md).
+
+## Context and verification boundary
+
+[`ContextCollector.v`](../formal/rocq/ContextCollector.v) models the proposal's
+shard, epoch, instance, round, phase, protocol version, and configuration
+context. Their identifiers are toy values, not a canonical wire format. A raw
+statement contains a claimed validator, context, and block value.
+
+The collector receives an abstract verifier and an authentication predicate.
+Its soundness assumption says that every accepted verification result satisfies
+that predicate. The admission gate requires verification success and checks
+the entire expected context and block value before storing an evidence item.
+The pool's item type records these conditions. Rocq proves that a context
+mismatch leaves the collector state unchanged and checks examples with different
+epochs, instances, and phases.
+
+The example verifier accepts every input and its authentication predicate is
+`True`. It is only a computation fixture and establishes no real identity or
+signature property. The existing `CoalitionWitness` contains toy votes with
+block and round, not the full context or authentication proof. The code does
+not yet prove a runtime verifier contract, bind a witness to authenticated pool
+evidence, or implement canonical signed messages. These obligations remain in
+[ToDos.md](ToDos.md).

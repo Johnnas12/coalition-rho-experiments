@@ -3,14 +3,19 @@
 These items track limits of the toy experiments. They do not claim that a
 paper milestone is complete.
 
-- [ ] Replace unauthenticated toy votes with an evidence model that states and
-  verifies authentication and the complete protocol context (proposal 7.1–7.2,
-  9.1).
+- [ ] Connect the abstract authentication predicate and verifier to a verified
+  runtime boundary, including concrete encoding and the full signed context
+  (proposal 7.1–7.2, 9.1). `ContextCollector.v` assumes verifier soundness;
+  its toy verifier proves no real authentication. The existing output witness
+  does not carry the full context or authentication evidence.
 - [ ] Parameterize actionable quorum policy and membership. The current
   experiment uses four validators and a three-member threshold (1.2, 9.2).
-- [ ] Model a collector over time, including identity-keyed state, protected
-  state-token accounting, idempotent insertion, and at most one terminal result
-  (9.1).
+- [ ] Extend the toy state transition model to authenticated identity-keyed
+  state and prove invariants across complete runs. Model protected state-token
+  accounting and its relationship to the rho collector (9.1).
+  `CollectorState.v` checks insertion and terminal behavior for individual
+  steps. `ContextCollector.v` adds a context-bound evidence pool, but does not
+  prove whole-run invariants or implement protected state tokens.
 - [ ] Establish conditional progress for the collector under explicit fairness,
   availability, and resource assumptions (9.1–9.2, 10.1).
 - [ ] Prove the fixed join's local preservation and relate the process model to
