@@ -95,3 +95,20 @@ evidence identifies a matching vote, but the vote list is not restricted to
 exactly the selected messages. This construction is not an atomic join
 reduction, a proof of the paper's local preservation lemma, or a proof about
 executed Rholang.
+
+## Finite-pool quorum selection
+
+[`DynamicCollector.v`](../formal/rocq/DynamicCollector.v) checks a fixed list
+of candidate quorums for the existing four-validator, three-member toy rule.
+It returns a `CoalitionWitness` when each member of a candidate has a matching
+vote in the input pool. The result carries the input votes, which can include
+unselected or duplicate votes. The witness evidence selects a matching vote
+for each distinct quorum member.
+
+Rocq checks the witness certificate and input-vote provenance. Computed
+examples cover A/B/D without C, duplicate votes, and mismatched blocks and
+rounds. The pool is a plain list of unauthenticated toy votes, not the paper's
+authenticated, identity-keyed collector state. The candidate list and its
+selection order are specific to this experiment. This snapshot function does
+not model concurrent receipt, protected state, a one-shot result, or liveness.
+The remaining obligations are tracked in [ToDos.md](ToDos.md).
