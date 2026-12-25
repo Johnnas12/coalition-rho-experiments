@@ -7,7 +7,9 @@ paper milestone is complete.
   fixed points, labelled inference, and soundness (sections 2–5, 16.1).
   `Truth.v`, `TruthConnectives.v`, and `Propositional.v` model a propositional
   fragment. `Frames.v` defines frames and labelled evaluation; `ToyFrame.v`
-  supplies one example. Cross-check the remaining operators against the source.
+  supplies one example. `Spatial.v` defines spatial threshold clauses. Prove
+  their relation to three-valued denotational semantics, extend the syntax to
+  connectives over modal formulas, and cross-check the remaining operators.
 - [ ] Prove the general relationship between `ToyFrame.v` opens and the
   existing list-based `quorum` predicate, including assumptions needed for
   constructive reasoning about set membership.
