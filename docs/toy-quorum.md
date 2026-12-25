@@ -164,7 +164,13 @@ exists for each finite sequence and emits at most one witness. It also proves
 that a pool with distinct validator identities remains distinct in every
 reachable collecting state, including runs starting from an empty pool.
 
+[`CollectorProvenance.v`](../formal/rocq/CollectorProvenance.v) proves that,
+for a finite run starting from an empty pool, every item in an emitted witness
+pool came from the input sequence. It derives the same property for the evidence
+selected for each quorum member. The theorem covers the entire input sequence;
+it does not yet state that an item appeared in the prefix before emission.
+
 These proofs use the sequential toy transition and the abstract verifier
-contract. They do not model concurrent rho execution, establish liveness,
-prove input provenance across runs, or verify a real authentication mechanism.
-The terminal state does not retain the pool.
+contract. They do not model concurrent rho execution, establish liveness, or
+verify a real authentication mechanism. The terminal state does not retain the
+pool.
