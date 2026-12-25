@@ -8,3 +8,5 @@ __pycache__
 /formal/rocq/.*.aux
 
 /_build/
+
+.lia.cache
