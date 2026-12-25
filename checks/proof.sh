@@ -8,6 +8,7 @@ opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/TruthConnectives.
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Propositional.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Frames.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Spatial.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Temporal.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Quorum.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/ToyFrame.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CoalitionWitness.v
