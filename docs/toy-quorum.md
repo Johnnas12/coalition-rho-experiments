@@ -155,3 +155,16 @@ signature property. Authentication claims depend on the abstract verifier's
 soundness assumption. The code does not yet prove a runtime verifier contract
 or implement canonical signed messages. These obligations remain in
 [ToDos.md](ToDos.md).
+
+## Finite collector runs
+
+[`CollectorRuns.v`](../formal/rocq/CollectorRuns.v) connects individual
+`context_receive` steps into finite input sequences. Rocq proves that a run
+exists for each finite sequence and emits at most one witness. It also proves
+that a pool with distinct validator identities remains distinct in every
+reachable collecting state, including runs starting from an empty pool.
+
+These proofs use the sequential toy transition and the abstract verifier
+contract. They do not model concurrent rho execution, establish liveness,
+prove input provenance across runs, or verify a real authentication mechanism.
+The terminal state does not retain the pool.

@@ -13,9 +13,9 @@ paper milestone is complete.
 - [ ] Extend the toy state transition model to authenticated identity-keyed
   state and prove invariants across complete runs. Model protected state-token
   accounting and its relationship to the rho collector (9.1).
-  `CollectorState.v` checks insertion and terminal behavior for individual
-  steps. `ContextCollector.v` adds a context-bound evidence pool, but does not
-  prove whole-run invariants or implement protected state tokens.
+  `CollectorRuns.v` proves finite-run uniqueness and at-most-one emission for
+  the sequential toy model. It does not model protected state tokens,
+  concurrent execution, or prove that emitted evidence came from an input run.
 - [ ] Establish conditional progress for the collector under explicit fairness,
   availability, and resource assumptions (9.1–9.2, 10.1).
 - [ ] Prove the fixed join's local preservation and relate the process model to
