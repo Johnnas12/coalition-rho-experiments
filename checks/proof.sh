@@ -11,6 +11,7 @@ opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/DynamicCollector.
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CollectorState.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/ContextCollector.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CollectorRuns.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CollectorProvenance.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Semantics.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Renderer.v
-printf 'Quorum, witness, collector runs, compiler, and semantics proofs passed.\n'
+printf 'Quorum, witness, collector runs and provenance, compiler, and semantics proofs passed.\n'
