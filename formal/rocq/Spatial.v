@@ -5,7 +5,9 @@ Inductive SpatialFormula :=
 | SomeMember (formula : SpatialFormula)
 | EveryMember (formula : SpatialFormula)
 | SomeOpen (formula : SpatialFormula)
-| EveryOpen (formula : SpatialFormula).
+| EveryOpen (formula : SpatialFormula)
+| Tomorrow (formula : SpatialFormula)
+| Yesterday (formula : SpatialFormula).
 
 Fixpoint spatial_holds {P : Type} (frame : Frame P) (valuation : LabelValuation P)
     (stage : nat) (point : P) (current : ParticipantSet P)
@@ -21,6 +23,12 @@ Fixpoint spatial_holds {P : Type} (frame : Frame P) (valuation : LabelValuation 
       exists chosen, actionable frame chosen /\ spatial_holds frame valuation stage point chosen f threshold
   | EveryOpen f =>
       forall chosen, actionable frame chosen -> spatial_holds frame valuation stage point chosen f threshold
+  | Tomorrow f => spatial_holds frame valuation (S stage) point current f threshold
+  | Yesterday f =>
+      match stage with
+      | O => False
+      | S previous => spatial_holds frame valuation previous point current f threshold
+      end
   end.
 
 Definition spatial_at {P : Type} {frame : Frame P}
@@ -61,6 +69,8 @@ Proof.
   - destruct H as [chosen [Hopen Hvalue]]. exists chosen. split; [exact Hopen |].
     eapply IHformula. exact Hvalue.
   - intros chosen Hopen. eapply IHformula. apply H. exact Hopen.
+  - eapply IHformula. exact H.
+  - destruct stage; [contradiction |]. eapply IHformula. exact H.
 Qed.
 
 Theorem coalition_independent_of_observer :
@@ -78,3 +88,41 @@ Proof.
   - split; [exact I | exists true; reflexivity].
   - intros point Hpoint. subst point. simpl. unfold holds_at. simpl. auto.
 Qed.
+
+Theorem tomorrow_at_next_stage :
+  forall P (frame : Frame P) valuation stage point current formula threshold,
+    spatial_holds frame valuation stage point current (Tomorrow formula) threshold <->
+    spatial_holds frame valuation (S stage) point current formula threshold.
+Proof. reflexivity. Qed.
+
+Theorem yesterday_at_successor :
+  forall P (frame : Frame P) valuation stage point current formula threshold,
+    spatial_holds frame valuation (S stage) point current (Yesterday formula) threshold <->
+    spatial_holds frame valuation stage point current formula threshold.
+Proof. reflexivity. Qed.
+
+Theorem yesterday_at_zero :
+  forall P (frame : Frame P) valuation point current formula threshold,
+    ~ spatial_holds frame valuation 0 point current (Yesterday formula) threshold.
+Proof. simpl. auto. Qed.
+
+Definition stage_valuation : LabelValuation bool.
+Proof.
+  refine {| atom_value := fun stage _ _ _ =>
+    match stage with O => TruthF | S _ => TruthT end |}.
+  intros. reflexivity.
+Defined.
+
+Example tomorrow_can_hold_when_current_does_not :
+  spatial_holds bool_frame stage_valuation 0 false set_full
+    (Tomorrow (LocalFormula (Atom 0))) ThresholdT /\
+  ~ spatial_holds bool_frame stage_valuation 0 false set_full
+    (LocalFormula (Atom 0)) ThresholdT.
+Proof. simpl. unfold holds_at. simpl. split; auto; intro H; inversion H. Qed.
+
+Example yesterday_checks_previous_stage :
+  spatial_holds bool_frame stage_valuation 2 false set_full
+    (Yesterday (LocalFormula (Atom 0))) ThresholdT /\
+  ~ spatial_holds bool_frame stage_valuation 1 false set_full
+    (Yesterday (LocalFormula (Atom 0))) ThresholdT.
+Proof. simpl. unfold holds_at. simpl. split; auto; intro H; inversion H. Qed.
