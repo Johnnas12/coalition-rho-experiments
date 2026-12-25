@@ -26,6 +26,24 @@ for T and returns F for B and F. Rocq checks these definitions against the
 threshold translations in section 3.2 of the proposal for every truth value
 and both thresholds.
 
-These files do not yet model formulas, labelled contexts, coalition modalities,
-frames, or the paper's logical soundness theorem. They do not yet connect the
+The model does not yet cover labelled contexts, coalition modalities, frames,
+or the paper's logical soundness theorem. It does not yet connect the
 thresholds to the collector. Those tasks remain in [ToDos.md](ToDos.md).
+
+## Propositional formulas
+
+[`Propositional.v`](../formal/rocq/Propositional.v) adds a finite formula
+syntax with atomic identifiers, truth constants, conjunction, disjunction,
+negation, and the exact-true test. Natural numbers are toy atom identifiers.
+Conjunction is explicit syntax for this experiment; the proposal treats it as
+a derived operator.
+
+A valuation supplies a truth value for each atom. `evaluate` computes the
+formula's truth value. `threshold_meaning` interprets the formula recursively
+at one threshold using the translations in section 3.2. Rocq proves that the
+two interpretations agree for every formula in this fragment and for both
+thresholds. An example evaluates `A ∧ ¬B` to B when A is T and B is B.
+
+This is a truth-functional equivalence theorem, not a proof of soundness for
+the paper's labelled calculus. Atomic arguments, equality, spatial and temporal
+modalities, fixed points, labels, and frame semantics remain to be modeled.

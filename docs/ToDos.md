@@ -6,7 +6,8 @@ paper milestone is complete.
 - [ ] Mechanize the paper's logic foundation: labelled syntax, frame semantics,
   coalition modalities, and soundness (sections 2–5, 16.1). `Truth.v` models
   the values and threshold bits. `TruthConnectives.v` models conjunction,
-  disjunction, negation, and the exact-true test. Cross-check the remaining
+  disjunction, negation, and the exact-true test. `Propositional.v` proves
+  threshold equivalence for a propositional fragment. Cross-check the remaining
   operators against the cited source and reject invalid frames.
 - [ ] Connect threshold-labelled evidence to the collector and prove the
   required realization properties (sections 7–10).
