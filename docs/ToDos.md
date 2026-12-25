@@ -3,12 +3,14 @@
 These items track limits of the toy experiments. They do not claim that a
 paper milestone is complete.
 
-- [ ] Mechanize the paper's logic foundation: labelled syntax, frame semantics,
-  coalition modalities, and soundness (sections 2–5, 16.1). `Truth.v` models
-  the values and threshold bits. `TruthConnectives.v` models conjunction,
-  disjunction, negation, and the exact-true test. `Propositional.v` proves
-  threshold equivalence for a propositional fragment. Cross-check the remaining
-  operators against the cited source and reject invalid frames.
+- [ ] Mechanize the paper's logic foundation: spatial and temporal modalities,
+  fixed points, labelled inference, and soundness (sections 2–5, 16.1).
+  `Truth.v`, `TruthConnectives.v`, and `Propositional.v` model a propositional
+  fragment. `Frames.v` defines frames and labelled evaluation; `ToyFrame.v`
+  supplies one example. Cross-check the remaining operators against the source.
+- [ ] Prove the general relationship between `ToyFrame.v` opens and the
+  existing list-based `quorum` predicate, including assumptions needed for
+  constructive reasoning about set membership.
 - [ ] Connect threshold-labelled evidence to the collector and prove the
   required realization properties (sections 7–10).
 - [ ] Connect the abstract authentication predicate and verifier to a verified

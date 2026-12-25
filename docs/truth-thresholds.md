@@ -26,9 +26,10 @@ for T and returns F for B and F. Rocq checks these definitions against the
 threshold translations in section 3.2 of the proposal for every truth value
 and both thresholds.
 
-The model does not yet cover labelled contexts, coalition modalities, frames,
-or the paper's logical soundness theorem. It does not yet connect the
-thresholds to the collector. Those tasks remain in [ToDos.md](ToDos.md).
+The propositional model does not yet cover coalition modalities or the paper's
+logical soundness theorem. [`Frames.v`](../formal/rocq/Frames.v) adds labelled
+contexts and propositional evaluation at a label. The thresholds are not yet
+connected to the collector. See [ToDos.md](ToDos.md) for the remaining work.
 
 ## Propositional formulas
 
