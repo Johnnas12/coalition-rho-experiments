@@ -26,6 +26,6 @@ The threshold clauses are definitions. The model does not yet prove that they
 match the proposal's full three-valued denotational semantics. It does not
 provide labelled inference rules or a realization proof. The syntax permits
 nested spatial modalities over propositional formulas, but does not yet permit
-propositional connectives around spatial formulas. Temporal modalities are
-also absent. These propositions do not implement a runtime collector or prove
+propositional connectives around spatial formulas. The temporal operators are described in `temporal.md`. Fixed-point temporal
+operators are absent. These propositions do not implement a runtime collector or prove
 that evidence is authenticated.
