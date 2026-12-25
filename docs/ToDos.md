@@ -14,10 +14,9 @@ paper milestone is complete.
   state and prove invariants across complete runs. Model protected state-token
   accounting and its relationship to the rho collector (9.1).
   `CollectorRuns.v` proves finite-run uniqueness and at-most-one emission.
-  `CollectorProvenance.v` proves that emitted evidence appears somewhere in
-  the input sequence from an empty start. Prove the stronger prefix property
-  that evidence arrived before emission. Model protected state tokens and
-  concurrent execution.
+  `CollectorProvenance.v` proves input provenance from an empty start.
+  `CollectorPrefixes.v` strengthens this to inputs received by the emission
+  step. Model protected state tokens and concurrent execution.
 - [ ] Establish conditional progress for the collector under explicit fairness,
   availability, and resource assumptions (9.1–9.2, 10.1).
 - [ ] Prove the fixed join's local preservation and relate the process model to

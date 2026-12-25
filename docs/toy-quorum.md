@@ -167,8 +167,10 @@ reachable collecting state, including runs starting from an empty pool.
 [`CollectorProvenance.v`](../formal/rocq/CollectorProvenance.v) proves that,
 for a finite run starting from an empty pool, every item in an emitted witness
 pool came from the input sequence. It derives the same property for the evidence
-selected for each quorum member. The theorem covers the entire input sequence;
-it does not yet state that an item appeared in the prefix before emission.
+selected for each quorum member. [`CollectorPrefixes.v`](../formal/rocq/CollectorPrefixes.v)
+strengthens this result. It identifies the input that triggers emission and
+proves that every witness-pool item was received earlier or in that input. A
+corollary states the property for each selected quorum member.
 
 These proofs use the sequential toy transition and the abstract verifier
 contract. They do not model concurrent rho execution, establish liveness, or
