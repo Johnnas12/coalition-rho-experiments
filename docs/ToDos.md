@@ -3,6 +3,12 @@
 These items track limits of the toy experiments. They do not claim that a
 paper milestone is complete.
 
+- [ ] Mechanize the paper's logic foundation: connectives, labelled syntax,
+  frame semantics, coalition modalities, and soundness (sections 2–5, 16.1).
+  `Truth.v` models the three values and coherent threshold bits only. Cross-check
+  the remaining operators against the cited source and reject invalid frames.
+- [ ] Connect threshold-labelled evidence to the collector and prove the
+  required realization properties (sections 7–10).
 - [ ] Connect the abstract authentication predicate and verifier to a verified
   runtime boundary, including concrete encoding and the full signed context
   (proposal 7.1–7.2, 9.1). `ContextCollector.v` assumes verifier soundness;
