@@ -8,7 +8,9 @@ paper milestone is complete.
   `Truth.v`, `TruthConnectives.v`, and `Propositional.v` model a propositional
   fragment. `Frames.v` defines frames and labelled evaluation; `ToyFrame.v`
   supplies one example. `Spatial.v` defines spatial threshold clauses. Prove
-  `Spatial.v` also defines tomorrow and yesterday (section 6.1). Prove
+  `Spatial.v` also defines tomorrow and yesterday (section 6.1). `Temporal.v`
+  proves strict-future fixed-point properties for stage predicates (section 6.2).
+  Extend these results to full context valuations. Prove
   the rules relate to three-valued denotational semantics, extend the syntax to
   connectives over modal formulas, and cross-check the remaining operators.
 - [ ] Prove the general relationship between `ToyFrame.v` opens and the
