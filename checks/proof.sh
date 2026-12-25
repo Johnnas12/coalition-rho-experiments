@@ -6,7 +6,9 @@ cd "$repo_root"
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Truth.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/TruthConnectives.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Propositional.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Frames.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Quorum.v
+opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/ToyFrame.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CoalitionWitness.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Compiler.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/JoinWitness.v
@@ -18,4 +20,4 @@ opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CollectorProvenan
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/CollectorPrefixes.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Semantics.v
 opam exec -- rocq compile -Q formal/rocq Coalition formal/rocq/Renderer.v
-printf 'Truth, propositional formulas, quorum, collector, compiler, and semantics proofs passed.\n'
+printf 'Truth, frames, quorum, collector, compiler, and semantics proofs passed.\n'
