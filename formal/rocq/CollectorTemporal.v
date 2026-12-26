@@ -94,3 +94,27 @@ Proof.
   unfold trace_receive, toy_initial.
   eexists. vm_compute. reflexivity.
 Qed.
+
+Theorem any_three_distinct_scheduled_toy_validators_emit :
+  forall schedule stage first second third,
+    first <> second -> first <> third -> second <> third ->
+    @state_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial stage = toy_initial ->
+    schedule stage = Some (toy_evidence first (toy_context 1 1 1)) ->
+    schedule (S stage) = Some (toy_evidence second (toy_context 1 1 1)) ->
+    schedule (S (S stage)) = Some (toy_evidence third (toy_context 1 1 1)) ->
+    eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial) stage.
+Proof.
+  intros schedule stage first second third Hfirstsecond Hfirstthird Hsecondthird
+    Hstate Hfirst Hsecond Hthird.
+  exists (S (S (S stage))). split; [lia |].
+  unfold emits_at, emission_at. simpl state_at.
+  rewrite Hthird, Hsecond, Hfirst, Hstate.
+  unfold trace_receive, toy_initial.
+  destruct first, second, third;
+    try solve [exfalso; apply Hfirstsecond; reflexivity];
+    try solve [exfalso; apply Hfirstthird; reflexivity];
+    try solve [exfalso; apply Hsecondthird; reflexivity];
+    eexists; vm_compute; reflexivity.
+Qed.
