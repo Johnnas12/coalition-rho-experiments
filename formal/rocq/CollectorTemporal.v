@@ -584,3 +584,153 @@ Proof.
   - intros offset Hoffset. apply reachable_harmless_stage_is_harmless. apply Hgap1. exact Hoffset.
   - intros offset Hoffset. apply reachable_harmless_stage_is_harmless. apply Hgap2. exact Hoffset.
 Qed.
+
+Theorem unadmitted_input_preserves_state :
+  forall authenticated verify verifier_sound expected value current raw,
+    @admit_evidence authenticated verify verifier_sound expected value raw = None ->
+    @context_receive authenticated verify verifier_sound expected value current raw = (current, None).
+Proof.
+  intros authenticated verify verifier_sound expected value current raw Hreject.
+  destruct current as [pool |]; cbn -[admit_evidence]; [rewrite Hreject |]; reflexivity.
+Qed.
+
+Definition rejected_or_duplicate_stage authenticated verify verifier_sound expected value schedule stage : Prop :=
+  match schedule stage with
+  | None => True
+  | Some raw =>
+      @admit_evidence authenticated verify verifier_sound expected value raw = None \/
+      match @state_at authenticated verify verifier_sound expected value schedule
+        (ContextCollecting authenticated expected value []) stage with
+      | ContextComplete _ _ _ => False
+      | ContextCollecting _ _ _ pool =>
+          (exists accepted,
+            @admit_evidence authenticated verify verifier_sound expected value raw = Some accepted) /\
+          In (evidence_validator raw)
+            (map (fun item => evidence_validator
+              (@accepted_raw authenticated expected value item)) pool)
+      end
+  end.
+
+Theorem rejected_or_duplicate_stage_preserves_state :
+  forall authenticated verify verifier_sound expected value schedule stage,
+    rejected_or_duplicate_stage authenticated verify verifier_sound expected value schedule stage ->
+    @state_at authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) (S stage) =
+    @state_at authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) stage /\
+    ~ @emits_at authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) (S stage).
+Proof.
+  intros authenticated verify verifier_sound expected value schedule stage Hsafe.
+  unfold rejected_or_duplicate_stage in Hsafe.
+  rewrite (@state_at_next authenticated verify verifier_sound expected value schedule
+    (ContextCollecting authenticated expected value []) stage).
+  unfold emits_at, emission_at.
+  destruct (schedule stage) as [raw |] eqn:Hinput.
+  - assert (Htransition : @context_receive authenticated verify verifier_sound expected value
+        (@state_at authenticated verify verifier_sound expected value schedule
+          (ContextCollecting authenticated expected value []) stage) raw =
+        (@state_at authenticated verify verifier_sound expected value schedule
+          (ContextCollecting authenticated expected value []) stage, None)).
+    { destruct Hsafe as [Hreject | Hduplicate].
+      - apply unadmitted_input_preserves_state. exact Hreject.
+      - destruct (@state_at authenticated verify verifier_sound expected value schedule
+          (ContextCollecting authenticated expected value []) stage) as [pool |] eqn:Hstate;
+          [| contradiction].
+        destruct Hduplicate as [Hadmit Hin].
+        eapply reachable_admitted_duplicate_preserves_state; eassumption. }
+    split.
+    + now rewrite Htransition.
+    + intros [witness H].
+      change (snd (@context_receive authenticated verify verifier_sound expected value
+        (@state_at authenticated verify verifier_sound expected value schedule
+          (ContextCollecting authenticated expected value []) stage) raw) = Some witness) in H.
+      rewrite Htransition in H. discriminate.
+  - split; [reflexivity |]. intros [witness H]. discriminate.
+Qed.
+
+Theorem rejected_or_duplicate_stages_preserve_state :
+  forall authenticated verify verifier_sound expected value schedule start count,
+    (forall offset, offset < count ->
+      rejected_or_duplicate_stage authenticated verify verifier_sound expected value schedule (start + offset)) ->
+    @state_at authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) (start + count) =
+    @state_at authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) start.
+Proof.
+  intros authenticated verify verifier_sound expected value schedule start count.
+  induction count as [| count IH]; intro Hsafe.
+  - replace (start + 0) with start by lia. reflexivity.
+  - replace (start + S count) with (S (start + count)) by lia.
+    pose proof (@rejected_or_duplicate_stage_preserves_state authenticated verify verifier_sound
+      expected value schedule (start + count) (Hsafe count ltac:(lia))) as [Hstep _].
+    rewrite Hstep. apply IH. intros offset Hoffset. apply Hsafe. lia.
+Qed.
+
+
+Theorem distinct_toy_validators_emit_with_rejections :
+  forall schedule stage gap1 gap2 first second third,
+    first <> second -> first <> third -> second <> third ->
+    @state_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial stage = toy_initial ->
+    schedule stage = Some (toy_evidence first (toy_context 1 1 1)) ->
+    (forall offset, offset < gap1 -> rejected_or_duplicate_stage toy_authentication toy_verify toy_verifier_sound (toy_context 1 1 1) X schedule (S stage + offset)) ->
+    schedule (S stage + gap1) = Some (toy_evidence second (toy_context 1 1 1)) ->
+    (forall offset, offset < gap2 -> rejected_or_duplicate_stage toy_authentication toy_verify toy_verifier_sound (toy_context 1 1 1) X schedule (S (S stage + gap1) + offset)) ->
+    schedule (S (S stage + gap1) + gap2) = Some (toy_evidence third (toy_context 1 1 1)) ->
+    eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial) stage.
+Proof.
+  intros schedule stage gap1 gap2 first second third H12 H13 H23
+    Hstate Hfirst Hidle1 Hsecond Hidle2 Hthird.
+  exists (S (S (S stage + gap1) + gap2)). split; [lia |].
+  unfold emits_at, emission_at. rewrite Hthird.
+  pose proof (@rejected_or_duplicate_stages_preserve_state toy_authentication toy_verify
+    toy_verifier_sound (toy_context 1 1 1) X schedule
+    (S (S stage + gap1)) gap2 Hidle2) as Hgap2.
+  pose proof (@rejected_or_duplicate_stages_preserve_state toy_authentication toy_verify
+    toy_verifier_sound (toy_context 1 1 1) X schedule
+    (S stage) gap1 Hidle1) as Hgap1.
+  fold toy_initial in Hgap1, Hgap2.
+  rewrite Hgap2.
+  rewrite (@state_at_next toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X schedule toy_initial (S stage + gap1)).
+  rewrite Hsecond, Hgap1.
+  rewrite (@state_at_next toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X schedule toy_initial stage).
+  rewrite Hfirst, Hstate.
+  unfold trace_receive, toy_initial.
+  destruct first, second, third;
+    try solve [exfalso; apply H12; reflexivity];
+    try solve [exfalso; apply H13; reflexivity];
+    try solve [exfalso; apply H23; reflexivity];
+    eexists; vm_compute; reflexivity.
+Qed.
+
+Definition wrong_value_toy_evidence (member : Validator) : RawEvidence :=
+  {| evidence_validator := member; evidence_context := toy_context 1 1 1; evidence_value := Y |}.
+
+Definition rejected_value_schedule (stage : nat) : option RawEvidence :=
+  let context := toy_context 1 1 1 in
+  match stage with
+  | 0 => Some (toy_evidence A context)
+  | 1 => Some (wrong_value_toy_evidence C)
+  | 2 => Some (toy_evidence B context)
+  | 3 => Some (toy_evidence D context)
+  | _ => None
+  end.
+
+Example wrong_value_is_rejected :
+  @admit_evidence toy_authentication toy_verify toy_verifier_sound (toy_context 1 1 1) X
+    (wrong_value_toy_evidence C) = None.
+Proof. vm_compute. reflexivity. Qed.
+
+Example wrong_value_does_not_prevent_emission :
+  eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X rejected_value_schedule toy_initial) 0.
+Proof.
+  exists 4. split; [lia |].
+  unfold emits_at, emission_at, state_at, trace_receive, rejected_value_schedule,
+    wrong_value_toy_evidence, toy_initial.
+  eexists. vm_compute. reflexivity.
+Qed.
