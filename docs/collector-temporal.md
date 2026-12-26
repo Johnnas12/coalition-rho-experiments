@@ -59,6 +59,19 @@ when the input is a duplicate.
 `distinct_toy_validators_emit_with_harmless_inputs` extends the progress result
 to finite gaps containing idle stages, wrong-context inputs, or duplicates
 that satisfy the conditions above at their actual stages. The checked schedule
-A, A, B, D does not emit after the second A and emits after D. The theorem does
-not yet establish these duplicate conditions for every reachable trace, or
-cover all other accepted inputs.
+A, A, B, D does not emit after the second A and emits after D. A subsequent invariant establishes the no-ready condition for empty-start
+traces. The progress theorem does not yet cover all other accepted inputs.
+
+## Reachable collector states
+
+`trace_preserves_no_ready_collecting_pool` proves an invariant for the modeled
+transitions: if the initial collecting pool has no selectable quorum, every
+later collecting pool also has none. The complete state is terminal for this
+invariant. `empty_trace_has_no_ready_collecting_pool` establishes the premise
+for an empty initial pool.
+
+`reachable_admitted_duplicate_preserves_state` applies the invariant to an
+empty-start trace. If a scheduled input is admitted and its validator is
+already in a reachable collecting pool, processing that input preserves the
+state and emits nothing. The result uses the current candidate selector. It
+does not prove selector completeness, runtime refinement, delivery, or fairness.

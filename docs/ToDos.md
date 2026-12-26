@@ -36,8 +36,9 @@ paper milestone is complete.
   availability, and resource assumptions (9.1–9.2, 10.1). `CollectorTemporal.v`
   proves three distinct toy inputs emit in any order, with finite gaps containing
   idle stages, wrong-context inputs, or duplicates under stated readiness
-  conditions. Establish those conditions for wider traces, cover other inputs,
-  and model delivery and fairness.
+  conditions. An invariant establishes the readiness condition for empty-start
+  traces. Integrate it into wider progress results, cover other inputs, and
+  model delivery and fairness.
 - [ ] Prove the fixed join's local preservation and relate the process model to
   generated Rholang and its runtime. Include atomicity and extraction fidelity
   (8, 10, 15.2).

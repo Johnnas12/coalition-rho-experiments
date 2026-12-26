@@ -434,3 +434,94 @@ Proof.
   unfold emits_at, emission_at, state_at, trace_receive, duplicate_toy_schedule, toy_initial.
   eexists. vm_compute. reflexivity.
 Qed.
+
+Definition no_ready_collecting_pool authenticated expected value
+    (current : ContextCollectorState authenticated expected value) : Prop :=
+  match current with
+  | ContextComplete _ _ _ => True
+  | ContextCollecting _ _ _ pool =>
+      @find_eligible value (context_round expected)
+        (map (@accepted_vote authenticated expected value) pool) candidate_quorums = None
+  end.
+
+Theorem receive_preserves_no_ready_collecting_pool :
+  forall authenticated verify verifier_sound expected value current raw next output,
+    no_ready_collecting_pool authenticated expected value current ->
+    @context_receive authenticated verify verifier_sound expected value current raw = (next, output) ->
+    no_ready_collecting_pool authenticated expected value next.
+Proof.
+  intros authenticated verify verifier_sound expected value current raw next output Hfree Hreceive.
+  destruct current as [pool |]; cbn -[find_eligible candidate_quorums] in Hreceive.
+  - destruct (@admit_evidence authenticated verify verifier_sound expected value raw)
+      as [accepted |] eqn:Hadmit.
+    + destruct (in_dec validator_eq_dec (evidence_validator raw)
+        (map (fun item => evidence_validator (@accepted_raw authenticated expected value item)) pool))
+        as [Hduplicate | Hnew].
+      * destruct (find_eligible value (context_round expected)
+          (map (@accepted_vote authenticated expected value) pool) candidate_quorums)
+          as [[members Heligible] |] eqn:Hfound;
+          inversion Hreceive; subst; cbn -[find_eligible candidate_quorums]; auto.
+      * destruct (find_eligible value (context_round expected)
+          (map (@accepted_vote authenticated expected value) (accepted :: pool)) candidate_quorums)
+          as [[members Heligible] |] eqn:Hfound;
+          inversion Hreceive; subst; cbn -[find_eligible candidate_quorums]; auto.
+    + inversion Hreceive; subst. exact Hfree.
+  - inversion Hreceive; subst. exact I.
+Qed.
+
+Theorem trace_preserves_no_ready_collecting_pool :
+  forall authenticated verify verifier_sound expected value schedule initial stage,
+    no_ready_collecting_pool authenticated expected value initial ->
+    no_ready_collecting_pool authenticated expected value
+      (@state_at authenticated verify verifier_sound expected value schedule initial stage).
+Proof.
+  intros authenticated verify verifier_sound expected value schedule initial stage Hinitial.
+  induction stage as [| stage IH].
+  - exact Hinitial.
+  - rewrite (@state_at_next authenticated verify verifier_sound expected value schedule initial stage).
+    destruct (schedule stage) as [raw |] eqn:Hinput; [| exact IH].
+    destruct (@context_receive authenticated verify verifier_sound expected value
+      (@state_at authenticated verify verifier_sound expected value schedule initial stage) raw)
+      as [next output] eqn:Hreceive. simpl.
+    eapply receive_preserves_no_ready_collecting_pool; eassumption.
+Qed.
+
+Lemma empty_pool_has_no_ready_quorum :
+  forall authenticated expected value,
+    no_ready_collecting_pool authenticated expected value
+      (ContextCollecting authenticated expected value []).
+Proof.
+  intros authenticated [shard epoch instance round phase version configuration] value.
+  destruct value; destruct round; vm_compute; reflexivity.
+Qed.
+
+Corollary empty_trace_has_no_ready_collecting_pool :
+  forall authenticated verify verifier_sound expected value schedule stage,
+    no_ready_collecting_pool authenticated expected value
+      (@state_at authenticated verify verifier_sound expected value schedule
+        (ContextCollecting authenticated expected value []) stage).
+Proof.
+  intros. apply trace_preserves_no_ready_collecting_pool.
+  apply empty_pool_has_no_ready_quorum.
+Qed.
+
+Theorem reachable_admitted_duplicate_preserves_state :
+  forall authenticated verify verifier_sound expected value schedule stage pool raw,
+    @state_at authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) stage =
+      ContextCollecting authenticated expected value pool ->
+    (exists accepted,
+      @admit_evidence authenticated verify verifier_sound expected value raw = Some accepted) ->
+    In (evidence_validator raw)
+      (map (fun item => evidence_validator (@accepted_raw authenticated expected value item)) pool) ->
+    @context_receive authenticated verify verifier_sound expected value
+      (ContextCollecting authenticated expected value pool) raw =
+      (ContextCollecting authenticated expected value pool, None).
+Proof.
+  intros authenticated verify verifier_sound expected value schedule stage pool raw Hstate Hadmit Hin.
+  apply duplicate_before_ready_preserves_state.
+  cbn -[find_eligible candidate_quorums]. repeat split; try assumption.
+  pose proof (@empty_trace_has_no_ready_collecting_pool authenticated verify verifier_sound
+    expected value schedule stage) as Hfree.
+  rewrite Hstate in Hfree. exact Hfree.
+Qed.
