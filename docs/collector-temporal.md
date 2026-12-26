@@ -19,6 +19,18 @@ an emission after only two inputs.
 The schedule represents both availability and processing. The theorem does not
 establish delivery, fairness, or a scheduler. The toy verifier accepts every
 input and does not authenticate identities. The general theorem covers three distinct toy validators in any order. It does
-not cover delayed inputs, unrelated inputs, or a general quorum policy. It does
+not cover unrelated inputs or a general quorum policy. A later theorem covers
+finite idle gaps between the inputs. It does
 not connect this trace to the Rholang runtime, prove protocol liveness, or prove
 Cordial Miners properties. Logical stages are not wall-clock time.
+
+## Finite idle gaps
+
+`idle_stages_preserve_collector_state` proves that any finite sequence of
+stages without input preserves the collector state. The theorem
+`distinct_toy_validators_emit_with_idle_gaps` permits finite idle gaps between
+three distinct matching toy inputs. It proves emission after the third input.
+An example checks a delayed schedule and a stage without emission.
+
+This result assumes the three inputs occur and all intermediate stages have no
+input. It does not cover unrelated inputs, fairness, or delivery guarantees.
