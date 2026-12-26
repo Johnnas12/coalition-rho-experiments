@@ -87,3 +87,16 @@ containing only idle stages, wrong-context inputs, or such duplicates.
 
 This remains a conditional result for the toy selector and verifier. It does
 not prove that messages arrive or that the runtime schedules the collector.
+
+## Admission rejection
+
+`unadmitted_input_preserves_state` covers every input that the admission
+function rejects, including a rejected verifier result, a wrong context, or a
+wrong value. `rejected_or_duplicate_stage_preserves_state` also proves that
+such a stage emits nothing.
+
+`distinct_toy_validators_emit_with_rejections` extends the progress result to
+finite gaps containing rejected inputs, idle stages, or admitted duplicates
+already in the reachable pool. An example checks an interleaved wrong-value
+input. The theorem still assumes the three matching inputs occur. It does not
+establish verifier completeness, delivery, fairness, or runtime behavior.

@@ -37,8 +37,8 @@ paper milestone is complete.
   proves three distinct toy inputs emit in any order, with finite gaps containing
   idle stages, wrong-context inputs, or duplicates under stated readiness
   conditions. An invariant establishes the readiness condition for empty-start
-  traces and the progress theorem uses it. Cover other accepted inputs and
-  model delivery and fairness.
+  traces and the progress theorem uses it. The theorem also covers rejected
+  inputs. Cover other accepted inputs and model delivery and fairness.
 - [ ] Prove the fixed join's local preservation and relate the process model to
   generated Rholang and its runtime. Include atomicity and extraction fidelity
   (8, 10, 15.2).
