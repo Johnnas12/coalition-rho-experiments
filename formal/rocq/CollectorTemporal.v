@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List Lia.
-From Coalition Require Import Quorum ContextCollector Temporal.
+From Coalition Require Import Quorum DynamicCollector JoinWitness ContextCollector Temporal.
 
 Import ListNotations.
 
@@ -305,3 +305,132 @@ Example wrong_context_input_does_not_emit :
   ~ @emits_at toy_authentication toy_verify toy_verifier_sound
     (toy_context 1 1 1) X mixed_context_schedule toy_initial 2.
 Proof. apply ignored_input_cannot_emit. simpl. discriminate. Qed.
+
+Definition duplicate_before_ready
+    (authenticated : RawEvidence -> Prop) (verify : RawEvidence -> bool)
+    (verifier_sound : forall evidence, verify evidence = true -> authenticated evidence)
+    (expected : ConsensusContext) (value : Block)
+    (current : ContextCollectorState authenticated expected value) (raw : RawEvidence) : Prop :=
+  match current with
+  | ContextComplete _ _ _ => False
+  | ContextCollecting _ _ _ pool =>
+      (exists accepted,
+        @admit_evidence authenticated verify verifier_sound expected value raw = Some accepted) /\
+      In (evidence_validator raw)
+        (map (fun item => evidence_validator
+          (@accepted_raw authenticated expected value item)) pool) /\
+      @find_eligible value (context_round expected)
+        (map (@accepted_vote authenticated expected value) pool) candidate_quorums = None
+  end.
+
+Theorem duplicate_before_ready_preserves_state :
+  forall authenticated verify verifier_sound expected value current raw,
+    duplicate_before_ready authenticated verify verifier_sound expected value current raw ->
+    @context_receive authenticated verify verifier_sound expected value current raw = (current, None).
+Proof.
+  intros authenticated verify verifier_sound expected value current raw Hduplicate.
+  destruct current as [pool |]; [| contradiction].
+  cbn -[find_eligible candidate_quorums] in Hduplicate. destruct Hduplicate as [[accepted Hadmit] [Hin Hnotready]].
+  unfold context_receive. rewrite Hadmit.
+  destruct (in_dec validator_eq_dec (evidence_validator raw)
+    (map (fun item => evidence_validator (@accepted_raw authenticated expected value item)) pool));
+    [rewrite Hnotready; reflexivity | contradiction].
+Qed.
+
+Definition harmless_stage authenticated verify verifier_sound expected value schedule initial stage : Prop :=
+  match schedule stage with
+  | None => True
+  | Some raw => evidence_context raw <> expected \/
+      duplicate_before_ready authenticated verify verifier_sound expected value
+        (@state_at authenticated verify verifier_sound expected value schedule initial stage) raw
+  end.
+
+Theorem harmless_stages_preserve_collector_state :
+  forall authenticated verify verifier_sound expected value schedule initial start count,
+    (forall offset, offset < count ->
+      harmless_stage authenticated verify verifier_sound expected value schedule initial (start + offset)) ->
+    @state_at authenticated verify verifier_sound expected value schedule initial (start + count) =
+    @state_at authenticated verify verifier_sound expected value schedule initial start.
+Proof.
+  intros authenticated verify verifier_sound expected value schedule initial start count.
+  induction count as [| count IH]; intro Hharmless.
+  - replace (start + 0) with start by lia. reflexivity.
+  - replace (start + S count) with (S (start + count)) by lia.
+    rewrite (@state_at_next authenticated verify verifier_sound expected value schedule initial (start + count)).
+    pose proof (Hharmless count ltac:(lia)) as Hlast.
+    unfold harmless_stage in Hlast.
+    destruct (schedule (start + count)) as [raw |] eqn:Hinput.
+    + destruct Hlast as [Hwrong | Hduplicate].
+      * rewrite (@collector_rejects_wrong_context authenticated verify verifier_sound
+          expected value _ raw Hwrong). simpl. apply IH.
+        intros offset Hoffset. apply Hharmless. lia.
+      * rewrite (@duplicate_before_ready_preserves_state authenticated verify verifier_sound
+          expected value _ raw Hduplicate). simpl. apply IH.
+        intros offset Hoffset. apply Hharmless. lia.
+    + apply IH. intros offset Hoffset. apply Hharmless. lia.
+Qed.
+
+
+Theorem distinct_toy_validators_emit_with_harmless_inputs :
+  forall schedule stage gap1 gap2 first second third,
+    first <> second -> first <> third -> second <> third ->
+    @state_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial stage = toy_initial ->
+    schedule stage = Some (toy_evidence first (toy_context 1 1 1)) ->
+    (forall offset, offset < gap1 -> harmless_stage toy_authentication toy_verify toy_verifier_sound (toy_context 1 1 1) X schedule toy_initial (S stage + offset)) ->
+    schedule (S stage + gap1) = Some (toy_evidence second (toy_context 1 1 1)) ->
+    (forall offset, offset < gap2 -> harmless_stage toy_authentication toy_verify toy_verifier_sound (toy_context 1 1 1) X schedule toy_initial (S (S stage + gap1) + offset)) ->
+    schedule (S (S stage + gap1) + gap2) = Some (toy_evidence third (toy_context 1 1 1)) ->
+    eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial) stage.
+Proof.
+  intros schedule stage gap1 gap2 first second third H12 H13 H23
+    Hstate Hfirst Hidle1 Hsecond Hidle2 Hthird.
+  exists (S (S (S stage + gap1) + gap2)). split; [lia |].
+  unfold emits_at, emission_at. rewrite Hthird.
+  pose proof (@harmless_stages_preserve_collector_state toy_authentication toy_verify
+    toy_verifier_sound (toy_context 1 1 1) X schedule toy_initial
+    (S (S stage + gap1)) gap2 Hidle2) as Hgap2.
+  pose proof (@harmless_stages_preserve_collector_state toy_authentication toy_verify
+    toy_verifier_sound (toy_context 1 1 1) X schedule toy_initial
+    (S stage) gap1 Hidle1) as Hgap1.
+  rewrite Hgap2.
+  rewrite (@state_at_next toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X schedule toy_initial (S stage + gap1)).
+  rewrite Hsecond, Hgap1.
+  rewrite (@state_at_next toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X schedule toy_initial stage).
+  rewrite Hfirst, Hstate.
+  unfold trace_receive, toy_initial.
+  destruct first, second, third;
+    try solve [exfalso; apply H12; reflexivity];
+    try solve [exfalso; apply H13; reflexivity];
+    try solve [exfalso; apply H23; reflexivity];
+    eexists; vm_compute; reflexivity.
+Qed.
+
+Definition duplicate_toy_schedule (stage : nat) : option RawEvidence :=
+  let context := toy_context 1 1 1 in
+  match stage with
+  | 0 | 1 => Some (toy_evidence A context)
+  | 2 => Some (toy_evidence B context)
+  | 3 => Some (toy_evidence D context)
+  | _ => None
+  end.
+
+Example duplicate_does_not_emit_a_quorum :
+  ~ @emits_at toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X duplicate_toy_schedule toy_initial 2.
+Proof.
+  unfold emits_at, emission_at, state_at, trace_receive, duplicate_toy_schedule, toy_initial.
+  vm_compute. intros [witness H]. discriminate.
+Qed.
+
+Example duplicate_does_not_prevent_later_emission :
+  eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X duplicate_toy_schedule toy_initial) 0.
+Proof.
+  exists 4. split; [lia |].
+  unfold emits_at, emission_at, state_at, trace_receive, duplicate_toy_schedule, toy_initial.
+  eexists. vm_compute. reflexivity.
+Qed.

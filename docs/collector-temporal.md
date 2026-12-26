@@ -47,3 +47,18 @@ stages or wrong-context inputs. An example checks an interleaved schedule.
 The result does not cover every rejected input or inputs accepted by the toy
 verifier. Delivery, authentication, and fairness remain assumptions outside
 this model.
+
+## Duplicate inputs
+
+`duplicate_before_ready_preserves_state` covers an admitted input whose
+validator is already in the pool when the selector finds no quorum. Under
+those conditions, the transition preserves the state and emits nothing.
+The condition matters because the collector checks the existing pool even
+when the input is a duplicate.
+
+`distinct_toy_validators_emit_with_harmless_inputs` extends the progress result
+to finite gaps containing idle stages, wrong-context inputs, or duplicates
+that satisfy the conditions above at their actual stages. The checked schedule
+A, A, B, D does not emit after the second A and emits after D. The theorem does
+not yet establish these duplicate conditions for every reachable trace, or
+cover all other accepted inputs.
