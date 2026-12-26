@@ -734,3 +734,21 @@ Proof.
     wrong_value_toy_evidence, toy_initial.
   eexists. vm_compute. reflexivity.
 Qed.
+
+Definition alternate_quorum_schedule (stage : nat) : option RawEvidence :=
+  let context := toy_context 1 1 1 in
+  match stage with
+  | 0 => Some (toy_evidence A context)
+  | 1 => Some (toy_evidence C context)
+  | 2 => Some (toy_evidence B context)
+  | _ => None
+  end.
+
+Example alternate_validator_completes_quorum :
+  eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X alternate_quorum_schedule toy_initial) 0.
+Proof.
+  exists 3. split; [lia |].
+  unfold emits_at, emission_at, state_at, trace_receive, alternate_quorum_schedule, toy_initial.
+  eexists. vm_compute. reflexivity.
+Qed.
