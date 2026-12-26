@@ -34,3 +34,16 @@ An example checks a delayed schedule and a stage without emission.
 
 This result assumes the three inputs occur and all intermediate stages have no
 input. It does not cover unrelated inputs, fairness, or delivery guarantees.
+
+## Wrong-context inputs
+
+`ignored_stages_preserve_collector_state` covers idle stages and inputs whose
+context differs from the expected context. `ignored_input_cannot_emit` proves
+that such an input cannot emit a witness on that transition.
+
+`distinct_toy_validators_emit_with_ignored_inputs` proves that three distinct
+matching toy inputs still cause emission when finite gaps contain only idle
+stages or wrong-context inputs. An example checks an interleaved schedule.
+The result does not cover every rejected input or inputs accepted by the toy
+verifier. Delivery, authentication, and fairness remain assumptions outside
+this model.

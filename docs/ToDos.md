@@ -34,8 +34,9 @@ paper milestone is complete.
   step. Model protected state tokens and concurrent execution.
 - [ ] Establish conditional progress for the collector under explicit fairness,
   availability, and resource assumptions (9.1–9.2, 10.1). `CollectorTemporal.v`
-  proves three distinct toy inputs emit in any order, with finite idle gaps.
-  Extend this result to unrelated inputs, and model delivery and fairness.
+  proves three distinct toy inputs emit in any order, with finite gaps containing
+  idle stages or wrong-context inputs. Extend this result to other inputs, and
+  model delivery and fairness.
 - [ ] Prove the fixed join's local preservation and relate the process model to
   generated Rholang and its runtime. Include atomicity and extraction fidelity
   (8, 10, 15.2).

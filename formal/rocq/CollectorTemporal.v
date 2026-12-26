@@ -203,3 +203,105 @@ Proof.
     try solve [exfalso; apply H23; reflexivity];
     eexists; vm_compute; reflexivity.
 Qed.
+
+Definition ignored_input (expected : ConsensusContext) (input : option RawEvidence) : Prop :=
+  match input with
+  | None => True
+  | Some raw => evidence_context raw <> expected
+  end.
+
+Theorem ignored_stages_preserve_collector_state :
+  forall authenticated verify verifier_sound expected value schedule initial start count,
+    (forall offset, offset < count -> ignored_input expected (schedule (start + offset))) ->
+    @state_at authenticated verify verifier_sound expected value schedule initial (start + count) =
+    @state_at authenticated verify verifier_sound expected value schedule initial start.
+Proof.
+  intros authenticated verify verifier_sound expected value schedule initial start count.
+  induction count as [| count IH]; intro Hignored.
+  - replace (start + 0) with start by lia. reflexivity.
+  - replace (start + S count) with (S (start + count)) by lia.
+    rewrite (@state_at_next authenticated verify verifier_sound expected value schedule initial (start + count)).
+    specialize (Hignored count ltac:(lia)) as Hlast.
+    destruct (schedule (start + count)) as [raw |] eqn:Hinput.
+    + simpl in Hlast. rewrite (@collector_rejects_wrong_context authenticated verify verifier_sound
+        expected value _ raw Hlast). simpl. apply IH.
+      intros offset Hoffset. apply Hignored. lia.
+    + apply IH. intros offset Hoffset. apply Hignored. lia.
+Qed.
+
+
+Theorem distinct_toy_validators_emit_with_ignored_inputs :
+  forall schedule stage gap1 gap2 first second third,
+    first <> second -> first <> third -> second <> third ->
+    @state_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial stage = toy_initial ->
+    schedule stage = Some (toy_evidence first (toy_context 1 1 1)) ->
+    (forall offset, offset < gap1 -> ignored_input (toy_context 1 1 1) (schedule (S stage + offset))) ->
+    schedule (S stage + gap1) = Some (toy_evidence second (toy_context 1 1 1)) ->
+    (forall offset, offset < gap2 -> ignored_input (toy_context 1 1 1) (schedule (S (S stage + gap1) + offset))) ->
+    schedule (S (S stage + gap1) + gap2) = Some (toy_evidence third (toy_context 1 1 1)) ->
+    eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial) stage.
+Proof.
+  intros schedule stage gap1 gap2 first second third H12 H13 H23
+    Hstate Hfirst Hidle1 Hsecond Hidle2 Hthird.
+  exists (S (S (S stage + gap1) + gap2)). split; [lia |].
+  unfold emits_at, emission_at. rewrite Hthird.
+  pose proof (@ignored_stages_preserve_collector_state toy_authentication toy_verify
+    toy_verifier_sound (toy_context 1 1 1) X schedule toy_initial
+    (S (S stage + gap1)) gap2 Hidle2) as Hgap2.
+  pose proof (@ignored_stages_preserve_collector_state toy_authentication toy_verify
+    toy_verifier_sound (toy_context 1 1 1) X schedule toy_initial
+    (S stage) gap1 Hidle1) as Hgap1.
+  rewrite Hgap2.
+  rewrite (@state_at_next toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X schedule toy_initial (S stage + gap1)).
+  rewrite Hsecond, Hgap1.
+  rewrite (@state_at_next toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X schedule toy_initial stage).
+  rewrite Hfirst, Hstate.
+  unfold trace_receive, toy_initial.
+  destruct first, second, third;
+    try solve [exfalso; apply H12; reflexivity];
+    try solve [exfalso; apply H13; reflexivity];
+    try solve [exfalso; apply H23; reflexivity];
+    eexists; vm_compute; reflexivity.
+Qed.
+
+Theorem ignored_input_cannot_emit :
+  forall authenticated verify verifier_sound expected value schedule initial stage,
+    ignored_input expected (schedule stage) ->
+    ~ @emits_at authenticated verify verifier_sound expected value schedule initial (S stage).
+Proof.
+  intros authenticated verify verifier_sound expected value schedule initial stage Hignored.
+  unfold emits_at, emission_at. destruct (schedule stage) as [raw |] eqn:Hinput.
+  - simpl in Hignored. rewrite (@collector_rejects_wrong_context authenticated verify verifier_sound
+      expected value _ raw Hignored). simpl. intros [witness H]. discriminate.
+  - intros [witness H]. discriminate.
+Qed.
+
+Definition mixed_context_schedule (stage : nat) : option RawEvidence :=
+  let context := toy_context 1 1 1 in
+  let wrong := toy_context 2 1 1 in
+  match stage with
+  | 0 => Some (toy_evidence D context)
+  | 1 => Some (toy_evidence C wrong)
+  | 2 => Some (toy_evidence A context)
+  | 3 => Some (toy_evidence B wrong)
+  | 4 => Some (toy_evidence B context)
+  | _ => None
+  end.
+
+Example wrong_context_inputs_do_not_prevent_toy_emission :
+  eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X mixed_context_schedule toy_initial) 0.
+Proof.
+  exists 5. split; [lia |].
+  unfold emits_at, emission_at, state_at, trace_receive, mixed_context_schedule, toy_initial.
+  eexists. vm_compute. reflexivity.
+Qed.
+
+Example wrong_context_input_does_not_emit :
+  ~ @emits_at toy_authentication toy_verify toy_verifier_sound
+    (toy_context 1 1 1) X mixed_context_schedule toy_initial 2.
+Proof. apply ignored_input_cannot_emit. simpl. discriminate. Qed.
