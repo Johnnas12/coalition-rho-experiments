@@ -75,3 +75,15 @@ empty-start trace. If a scheduled input is admitted and its validator is
 already in a reachable collecting pool, processing that input preserves the
 state and emits nothing. The result uses the current candidate selector. It
 does not prove selector completeness, runtime refinement, delivery, or fairness.
+
+## Progress with reachable duplicates
+
+`distinct_toy_validators_emit_with_reachable_duplicates` applies the
+empty-start invariant to the progress theorem. It does not require the caller
+to establish the no-ready condition for each duplicate. Each duplicate must
+still be admitted and its validator must already be in the collecting pool.
+The theorem also assumes the three distinct matching inputs occur, with gaps
+containing only idle stages, wrong-context inputs, or such duplicates.
+
+This remains a conditional result for the toy selector and verifier. It does
+not prove that messages arrive or that the runtime schedules the collector.

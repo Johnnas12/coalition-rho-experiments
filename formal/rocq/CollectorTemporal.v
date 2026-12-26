@@ -525,3 +525,62 @@ Proof.
     expected value schedule stage) as Hfree.
   rewrite Hstate in Hfree. exact Hfree.
 Qed.
+
+Definition reachable_harmless_stage authenticated verify verifier_sound expected value schedule stage : Prop :=
+  match schedule stage with
+  | None => True
+  | Some raw => evidence_context raw <> expected \/
+      match @state_at authenticated verify verifier_sound expected value schedule
+        (ContextCollecting authenticated expected value []) stage with
+      | ContextComplete _ _ _ => False
+      | ContextCollecting _ _ _ pool =>
+          (exists accepted,
+            @admit_evidence authenticated verify verifier_sound expected value raw = Some accepted) /\
+          In (evidence_validator raw)
+            (map (fun item => evidence_validator
+              (@accepted_raw authenticated expected value item)) pool)
+      end
+  end.
+
+Theorem reachable_harmless_stage_is_harmless :
+  forall authenticated verify verifier_sound expected value schedule stage,
+    reachable_harmless_stage authenticated verify verifier_sound expected value schedule stage ->
+    harmless_stage authenticated verify verifier_sound expected value schedule
+      (ContextCollecting authenticated expected value []) stage.
+Proof.
+  intros authenticated verify verifier_sound expected value schedule stage Hharmless.
+  unfold reachable_harmless_stage in Hharmless. unfold harmless_stage.
+  destruct (schedule stage) as [raw |] eqn:Hinput; [| exact I].
+  destruct Hharmless as [Hwrong | Hduplicate]; [left; exact Hwrong | right].
+  pose proof (@empty_trace_has_no_ready_collecting_pool authenticated verify verifier_sound
+    expected value schedule stage) as Hfree.
+  destruct (@state_at authenticated verify verifier_sound expected value schedule
+    (ContextCollecting authenticated expected value []) stage) as [pool |] eqn:Hstate;
+    [| contradiction].
+  cbn -[find_eligible candidate_quorums] in Hduplicate, Hfree |- *.
+  destruct Hduplicate as [Hadmit Hin]. repeat split; assumption.
+Qed.
+
+Theorem distinct_toy_validators_emit_with_reachable_duplicates :
+  forall schedule stage gap1 gap2 first second third,
+    first <> second -> first <> third -> second <> third ->
+    @state_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial stage = toy_initial ->
+    schedule stage = Some (toy_evidence first (toy_context 1 1 1)) ->
+    (forall offset, offset < gap1 ->
+      reachable_harmless_stage toy_authentication toy_verify toy_verifier_sound
+        (toy_context 1 1 1) X schedule (S stage + offset)) ->
+    schedule (S stage + gap1) = Some (toy_evidence second (toy_context 1 1 1)) ->
+    (forall offset, offset < gap2 ->
+      reachable_harmless_stage toy_authentication toy_verify toy_verifier_sound
+        (toy_context 1 1 1) X schedule (S (S stage + gap1) + offset)) ->
+    schedule (S (S stage + gap1) + gap2) = Some (toy_evidence third (toy_context 1 1 1)) ->
+    eventually (@emits_at toy_authentication toy_verify toy_verifier_sound
+      (toy_context 1 1 1) X schedule toy_initial) stage.
+Proof.
+  intros schedule stage gap1 gap2 first second third H12 H13 H23 Hstate Hfirst Hgap1 Hsecond Hgap2 Hthird.
+  eapply (distinct_toy_validators_emit_with_harmless_inputs
+    schedule stage gap1 gap2 first second third); try eassumption.
+  - intros offset Hoffset. apply reachable_harmless_stage_is_harmless. apply Hgap1. exact Hoffset.
+  - intros offset Hoffset. apply reachable_harmless_stage_is_harmless. apply Hgap2. exact Hoffset.
+Qed.
