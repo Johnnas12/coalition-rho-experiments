@@ -100,3 +100,17 @@ finite gaps containing rejected inputs, idle stages, or admitted duplicates
 already in the reachable pool. An example checks an interleaved wrong-value
 input. The theorem still assumes the three matching inputs occur. It does not
 establish verifier completeness, delivery, fairness, or runtime behavior.
+
+## New accepted validators
+
+`new_admitted_validator_is_recorded_or_emitted` in `CollectorAccepted.v`
+checks the transition for an admitted validator that is not already in the
+pool. The collector either adds the accepted evidence to the pool without an
+emission, or emits a witness and enters the complete state. The theorem covers
+arbitrary collector parameters and starts from a collecting state.
+
+A checked toy trace processes A, C, and B, and emits at the third subsequent
+stage. This example does not prove progress for arbitrary interleavings. A
+broader result needs a proof that the toy candidate selector finds a quorum
+whenever three distinct matching validator votes are present, as well as a
+trace invariant that tracks accepted evidence until emission.
